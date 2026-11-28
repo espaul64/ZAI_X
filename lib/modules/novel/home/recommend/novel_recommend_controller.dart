@@ -15,6 +15,7 @@ class NovelRecommendController extends BasePageController<NovelRecommendModel> {
 
   @override
   Future<List<NovelRecommendModel>> getData(int page, int pageSize) async {
+    if (page > 1) return [];
     var ls = await request.recommend();
 
     return ls;

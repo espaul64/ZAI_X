@@ -29,6 +29,7 @@ class ComicRecommendController extends BasePageController<ComicRecommendModel> {
 
   @override
   Future<List<ComicRecommendModel>> getData(int page, int pageSize) async {
+    if (page > 1) return [];
     var ls = await request.recommend();
 
     // ls.insert(
