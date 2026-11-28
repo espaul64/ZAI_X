@@ -168,25 +168,4 @@ Future<void> initDesktopWindow() async {
     // 设置最小窗口尺寸，防止窗口被拖得过小
     await windowManager.setMinimumSize(const Size(1200, 760));
   });
-
-  // 暂不启用窗口大小记忆（避免写入 Hive）
-  // windowManager.addListener(_WindowSizeListener());
-}
-
-// 暂不启用窗口大小记忆，保留以便后续恢复
-// ignore: unused_element
-class _WindowSizeListener extends WindowListener {
-  @override
-  void onWindowResized() async {
-    final size = await windowManager.getSize();
-    final box = await Hive.openBox('window_settings');
-    await box.put('windowWidth', size.width);
-    await box.put('windowHeight', size.height);
-  }
-
-  @override
-  void onWindowClose() async {
-    await Hive.close();
-    await windowManager.destroy();
-  }
 }
