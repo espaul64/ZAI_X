@@ -152,10 +152,11 @@ Future<void> initDesktopWindow() async {
   await windowManager.ensureInitialized();
   _startupLog('windowManager.ensureInitialized', t);
 
-  // 统一桌面窗口默认尺寸
-  const defaultSize = Size(1440, 900);
+  // 默认窗口尺寸：macOS 使用 1440x900，Windows/Linux 使用 1280x800
+  final defaultSize =
+      Platform.isMacOS ? const Size(1440, 900) : const Size(1280, 800);
 
-  const windowOptions = WindowOptions(
+  final windowOptions = WindowOptions(
     size: defaultSize,
     center: false,
   );
