@@ -157,8 +157,7 @@ class BasePageController<T> extends BaseController {
     if (loadding) return;
     if (!canLoadMore.value) return;
     final p = scrollController.position;
-    if (p.maxScrollExtent <= 0) return;
-    if (p.pixels >= p.maxScrollExtent - 100) {
+    if (p.extentAfter < 200) {
       loadData();
     }
   }
