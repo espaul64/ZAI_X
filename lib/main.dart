@@ -50,10 +50,10 @@ void main() async {
   await Hive.initFlutter();
   _startupLog('Hive.initFlutter', t);
 
-  //桌面端窗口大小记忆（已注释回退，不再记忆窗口大小）
-  // if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
-  //   await initDesktopWindow();
-  // }
+  //桌面端窗口初始化（默认尺寸按平台区分，暂不记忆窗口大小）
+  if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+    await initDesktopWindow();
+  }
 
   t = DateTime.now().millisecondsSinceEpoch;
   //初始化服务
@@ -152,16 +152,12 @@ Future<void> initDesktopWindow() async {
   await windowManager.ensureInitialized();
   _startupLog('windowManager.ensureInitialized', t);
 
-  t = DateTime.now().millisecondsSinceEpoch;
-  final box = await Hive.openBox('window_settings');
-  _startupLog('Hive.openBox(window_settings)', t);
+  // 统一桌面窗口默认尺寸
+  const defaultSize = Size(1440, 900);
 
-  final width = (box.get('windowWidth', defaultValue: 1280) as num).toDouble();
-  final height = (box.get('windowHeight', defaultValue: 720) as num).toDouble();
-
-  final windowOptions = WindowOptions(
-    size: Size(width, height),
-    center: true,
+  const windowOptions = WindowOptions(
+    size: defaultSize,
+    center: false,
   );
 
   final tWait = DateTime.now().millisecondsSinceEpoch;
@@ -169,11 +165,16 @@ Future<void> initDesktopWindow() async {
     _startupLog('waitUntilReadyToShow', tWait);
     await windowManager.show();
     await windowManager.focus();
+    // 设置最小窗口尺寸，防止窗口被拖得过小
+    await windowManager.setMinimumSize(const Size(1200, 760));
   });
 
-  windowManager.addListener(_WindowSizeListener());
+  // 暂不启用窗口大小记忆（避免写入 Hive）
+  // windowManager.addListener(_WindowSizeListener());
 }
 
+// 暂不启用窗口大小记忆，保留以便后续恢复
+// ignore: unused_element
 class _WindowSizeListener extends WindowListener {
   @override
   void onWindowResized() async {
